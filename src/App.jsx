@@ -1,39 +1,43 @@
-import { useState } from 'react'
-import React, { FC, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
 import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
 import { UnsafeBurnerWalletAdapter } from '@solana/wallet-adapter-wallets';
 import {
     WalletModalProvider,
     WalletDisconnectButton,
-    WalletMultiButton,
-    WalletConnectButton
+    WalletMultiButton
 } from '@solana/wallet-adapter-react-ui';
 import { clusterApiUrl } from '@solana/web3.js';
 
-// Default styles that can be overridden by your app
 import '@solana/wallet-adapter-react-ui/styles.css';
-
-import './App.css'
+import './App.css';
 import Airdrop from './Airdrop';
 
 function App() {
-  
-// rpc server 
-  return (
-  <ConnectionProvider endpoint={"https://api.devnet.solana.com"}>   
-            <WalletProvider wallets={[]} autoConnect >
+   
+
+const endpoint = clusterApiUrl('devnet'); // ✅ Native Devnet faucet
+
+    // ✅ Provide a wallet adapter
+    const wallets = useMemo(
+        () => [new UnsafeBurnerWalletAdapter()],
+        []
+    );
+
+    return (
+        <ConnectionProvider endpoint={endpoint}>
+            <WalletProvider wallets={wallets} autoConnect>
                 <WalletModalProvider>
-                  <WalletMultiButton></WalletMultiButton>
-                   
-                   </WalletModalProvider>
-                   <Airdrop>
-                   </Airdrop>
-                  
-                   
+                  <div style={{display: 'flex', justifyContent: 'space-between', padding: '5px'}}>
+            <WalletMultiButton  /> 
+            <WalletDisconnectButton/>
+          </div>
+                    
+                    <Airdrop />
+                </WalletModalProvider>
             </WalletProvider>
         </ConnectionProvider>
-  )
+    );
 }
 
-export default App
+export default App;
